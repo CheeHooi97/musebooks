@@ -21,6 +21,12 @@ type MediaRedirectHandler struct {
 	DB     *gorm.DB
 }
 
+// mediaRedirectQuery finds assets whose stored URL ends with the requested
+// path. GORM replaces every ? in the text with a bound value, even one inside
+// quotes, so the query-string separator is written as chr(63).
+const mediaRedirectQuery = `permission_scope IN ? AND storage_url LIKE 'https://%'
+	AND right(split_part(storage_url, chr(63), 1), char_length(?)) = ?`
+
 func (h *MediaRedirectHandler) approvedStorageSource(raw string) bool {
 	if h == nil || h.Signer == nil || h.DB == nil {
 		return false
@@ -35,8 +41,7 @@ func (h *MediaRedirectHandler) approvedStorageSource(raw string) bool {
 	path := parsed.EscapedPath()
 	assets := []model.CatalogMedia{}
 	// PublicMediaURL below applies the display rule to each candidate.
-	if err := h.DB.Where(`permission_scope IN ? AND storage_url LIKE 'https://%'
-	AND right(split_part(storage_url, '?', 1), char_length(?)) = ?`,
+	if err := h.DB.Where(mediaRedirectQuery,
 		[]string{model.MediaPermissionUnreviewed, model.MediaPermissionRemoteDisplay, model.MediaPermissionDisplayAndCopy}, path, path).Find(&assets).Error; err != nil {
 		return false
 	}

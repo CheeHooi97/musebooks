@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"musebooks/model"
 	"musebooks/storage"
 	"net/http"
 	"net/http/httptest"
@@ -9,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/labstack/echo/v4"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
 
 func redirectMedia(t *testing.T, h *MediaRedirectHandler, source string) *httptest.ResponseRecorder {
@@ -41,5 +44,18 @@ func TestMediaRedirectRequiresCatalogPermission(t *testing.T) {
 	}
 	if response := redirectMedia(t, &MediaRedirectHandler{}, "https://img.example.test/musebooks/covers/a.jpg"); response.Code != http.StatusNotFound {
 		t.Fatalf("unconfigured signer got %d, want 404", response.Code)
+	}
+}
+
+func TestMediaRedirectQueryBindsEveryPlaceholder(t *testing.T) {
+	db, err := gorm.Open(postgres.New(postgres.Config{DSN: "host=127.0.0.1 user=test dbname=test sslmode=disable"}), &gorm.Config{DryRun: true, DisableAutomaticPing: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := "/musebooks/covers/a.png"
+	statement := db.Where(mediaRedirectQuery, []string{model.MediaPermissionUnreviewed, model.MediaPermissionDisplayAndCopy}, path, path).Find(&[]model.CatalogMedia{}).Statement
+	sql := statement.SQL.String()
+	if strings.Contains(sql, "?") || len(statement.Vars) != 4 || statement.Vars[2] != path || statement.Vars[3] != path {
+		t.Fatalf("redirect query bound its values wrongly: %s %v", sql, statement.Vars)
 	}
 }
