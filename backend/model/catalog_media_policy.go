@@ -12,6 +12,20 @@ const (
 	MediaPermissionDisplayAndCopy = "display_and_copy"
 )
 
+// MediaObjectBaseURL is the R2 public origin that bare stored object keys
+// (musebooks/covers/<hash>.jpg) live under. main sets it from config.
+var MediaObjectBaseURL string
+
+// StoredMediaURL turns a bare R2 object key into its public URL; any other
+// value is returned unchanged. Imports record edition covers as keys.
+func StoredMediaURL(raw string) string {
+	key := strings.TrimSpace(raw)
+	if MediaObjectBaseURL == "" || !strings.HasPrefix(key, "musebooks/covers/") || strings.Contains(key, "..") || strings.Contains(key, "://") {
+		return raw
+	}
+	return strings.TrimRight(MediaObjectBaseURL, "/") + "/" + key
+}
+
 func validPublicMediaURL(raw string) bool {
 	parsed, err := url.Parse(strings.TrimSpace(raw))
 	return err == nil && parsed.Scheme == "https" && parsed.Host != "" && parsed.User == nil
@@ -22,7 +36,7 @@ func validPublicMediaURL(raw string) bool {
 // copy MuseBooks stored, and a revoked asset shows nothing.
 func PublicMediaURL(asset CatalogMedia) string {
 	if asset.PermissionScope == MediaPermissionUnreviewed {
-		return ApprovedImageURL(asset.StorageURL, asset.PermissionScope)
+		return ApprovedImageURL(StoredMediaURL(asset.StorageURL), asset.PermissionScope)
 	}
 	if asset.PermissionReviewedAt == nil || asset.PermissionReviewedAt.IsZero() ||
 		!validPublicMediaURL(asset.SourceURL) || !validPublicMediaURL(asset.PermissionEvidenceURL) ||
@@ -48,6 +62,9 @@ func PublicMediaURL(asset CatalogMedia) string {
 // ApprovedImageURL applies response-time URL handling after a repository has
 // selected an asset whose permission scope and evidence passed its query.
 func ApprovedImageURL(raw, scope string) string {
+	if scope == MediaPermissionUnreviewed {
+		raw = StoredMediaURL(raw)
+	}
 	if !validPublicMediaURL(raw) || IsWarningCover(raw) {
 		return ""
 	}
@@ -66,7 +83,7 @@ func permittedPrimaryCover(media []CatalogMedia, canonicalURL string) string {
 		if !asset.IsPrimary || (asset.MediaType != "cover" && asset.MediaType != "publisher_cover") {
 			continue
 		}
-		if canonicalURL != "" && canonicalURL != asset.StorageURL && canonicalURL != asset.OriginalURL {
+		if canonicalURL != "" && canonicalURL != asset.StorageURL && canonicalURL != StoredMediaURL(asset.StorageURL) && canonicalURL != asset.OriginalURL {
 			continue
 		}
 		if imageURL := PublicMediaURL(asset); imageURL != "" {

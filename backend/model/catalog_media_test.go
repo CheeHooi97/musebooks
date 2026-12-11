@@ -79,3 +79,39 @@ func TestUnreviewedMediaShowsStoredCopyAndRevokedShowsNothing(t *testing.T) {
 		t.Fatalf("revoked ApprovedImageURL() = %q", got)
 	}
 }
+
+func TestUnreviewedEditionCoverStoredAsObjectKey(t *testing.T) {
+	previous := MediaObjectBaseURL
+	MediaObjectBaseURL = "https://img.musecards.example"
+	t.Cleanup(func() { MediaObjectBaseURL = previous })
+	asset := CatalogMedia{EntityType: "edition", EntityID: "book", MediaType: "cover", IsPrimary: true,
+		OriginalURL: "https://publisher.example/cover.jpg", StorageURL: "musebooks/covers/abc.jpg", PermissionScope: MediaPermissionUnreviewed}
+	want := "https://img.musecards.example/musebooks/covers/abc.jpg"
+	if got := PublicMediaURL(asset); got != want {
+		t.Fatalf("PublicMediaURL() = %q, want %q", got, want)
+	}
+	if got := ApprovedImageURL("musebooks/covers/abc.jpg", MediaPermissionUnreviewed); got != want {
+		t.Fatalf("ApprovedImageURL() = %q, want %q", got, want)
+	}
+	for _, key := range []string{"musebooks/covers/../secret.jpg", "other/covers/abc.jpg"} {
+		asset.StorageURL = key
+		if got := PublicMediaURL(asset); got != "" {
+			t.Fatalf("unsafe key %q produced %q", key, got)
+		}
+	}
+	if got := ApprovedImageURL("musebooks/covers/abc.jpg", MediaPermissionRevoked); got != "" {
+		t.Fatalf("revoked key produced %q", got)
+	}
+}
+
+func TestPrimaryCoverMatchesEditionURLForObjectKey(t *testing.T) {
+	previous := MediaObjectBaseURL
+	MediaObjectBaseURL = "https://img.musecards.example"
+	t.Cleanup(func() { MediaObjectBaseURL = previous })
+	asset := CatalogMedia{EntityType: "edition", EntityID: "book", MediaType: "cover", IsPrimary: true,
+		OriginalURL: "https://publisher.example/cover.jpg", StorageURL: "musebooks/covers/abc.jpg", PermissionScope: MediaPermissionUnreviewed}
+	want := "https://img.musecards.example/musebooks/covers/abc.jpg"
+	if got := permittedPrimaryCover([]CatalogMedia{asset}, want); got != want {
+		t.Fatalf("permittedPrimaryCover() = %q, want %q", got, want)
+	}
+}

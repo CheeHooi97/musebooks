@@ -78,6 +78,7 @@ func main() {
 	}
 	if mediaSigner != nil {
 		model.MediaURL = mediaSigner.URL
+		model.MediaObjectBaseURL = config.CloudflareR2PublicBaseURL
 		h.Media.Signer = mediaSigner
 		h.Browse.ImageSigner = mediaSigner
 	}

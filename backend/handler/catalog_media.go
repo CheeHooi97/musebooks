@@ -24,8 +24,9 @@ type MediaRedirectHandler struct {
 // mediaRedirectQuery finds assets whose stored URL ends with the requested
 // path. GORM replaces every ? in the text with a bound value, even one inside
 // quotes, so the query-string separator is written as chr(63).
-const mediaRedirectQuery = `permission_scope IN ? AND storage_url LIKE 'https://%'
-	AND right(split_part(storage_url, chr(63), 1), char_length(?)) = ?`
+// A stored value may be a URL or a bare object key, hence the leading '/'.
+const mediaRedirectQuery = `permission_scope IN ? AND (storage_url LIKE 'https://%' OR storage_url LIKE 'musebooks/covers/%')
+	AND right('/' || split_part(storage_url, chr(63), 1), char_length(?)) = ?`
 
 func (h *MediaRedirectHandler) approvedStorageSource(raw string) bool {
 	if h == nil || h.Signer == nil || h.DB == nil {
@@ -49,7 +50,7 @@ func (h *MediaRedirectHandler) approvedStorageSource(raw string) bool {
 		if model.PublicMediaURL(asset) == "" {
 			continue
 		}
-		signedAsset, ok := h.Signer.Sign(asset.StorageURL, time.Now())
+		signedAsset, ok := h.Signer.Sign(model.StoredMediaURL(asset.StorageURL), time.Now())
 		if !ok {
 			continue
 		}
