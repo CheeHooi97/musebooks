@@ -45,7 +45,20 @@ jobs:
         run: |
           go run github.com/zricethezav/gitleaks/v8@v8.30.1 dir --no-banner --redact --config ../.gitleaks.toml ..
           go test ./...
-          go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+          # GO-2026-6872 and GO-2026-6875 are fixed in echo v4.16.3 (its
+          # CHANGELOG, CVE-2026-118651/118653), but the Go vulnerability
+          # database still lists "Fixed in: N/A". Accept them only on v4.16.3
+          # or later; delete this exception once the database records the fix.
+          accepted='GO-2026-6872|GO-2026-6875'
+          echo_version="$(go list -m -f '{{.Version}}' github.com/labstack/echo/v4)"
+          if [[ "$(printf '%s\nv4.16.3\n' "$echo_version" | sort -V | head -1)" != v4.16.3 ]]; then accepted='^$'; fi
+          go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 -format json ./... > "$RUNNER_TEMP/govulncheck.json"
+          called="$(jq -r 'select(.finding.trace[0].function? != null) | .finding.osv' "$RUNNER_TEMP/govulncheck.json" | sort -u | grep -vxE "$accepted" || true)"
+          if [[ -n "$called" ]]; then
+            echo "Reachable Go vulnerabilities: $called" >&2
+            go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./... || true
+            exit 1
+          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
