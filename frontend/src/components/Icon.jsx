@@ -5,6 +5,8 @@ const paths = {
   arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
   back: <path d="M19 12H5m5-5-5 5 5 5" />,
   external: <><path d="M14 5h5v5" /><path d="m19 5-8 8" /><path d="M19 13v4.5A1.5 1.5 0 0 1 17.5 19h-13A1.5 1.5 0 0 1 3 17.5v-13A1.5 1.5 0 0 1 4.5 3H9" /></>,
+  // Safari's own Share glyph, so the install steps point at the button people see.
+  "ios-share": <><path d="M12 3.5v11M8.5 7 12 3.5 15.5 7" /><path d="M8 10.5H6.5v10h11v-10H16" /></>,
   share: <><circle cx="18" cy="5" r="2.2" /><circle cx="6" cy="12" r="2.2" /><circle cx="18" cy="19" r="2.2" /><path d="m8 11 7.8-4.7M8 13l7.8 4.7" /></>,
   book: <><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z" /><path d="M5 4.5v17M8 6h7" /></>,
   home: <><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Z" /></>,

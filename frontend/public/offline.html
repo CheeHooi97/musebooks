@@ -1,4 +1,127 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/><meta name="theme-color" content="#ffffff"/><title>Offline — MuseBooks</title>
-<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,sans-serif;line-height:1.5;background:#fff;color:#111}main{max-width:28rem;padding:2rem 1.25rem}h1{font-size:1.5rem;margin:0 0 .5rem}p{margin:0 0 1rem;color:#555}button{font:inherit;padding:.6rem 1.2rem;border:1px solid currentColor;border-radius:999px;background:none;color:inherit;cursor:pointer}@media (prefers-color-scheme:dark){body{background:#111;color:#f2f2ef}p{color:#aaa}}</style>
-</head><body><main><h1>You're offline</h1><p>This page hasn't been saved on this device yet. Pages you've opened before still work offline. Connect to the internet to keep browsing the MuseBooks catalog.</p><button type="button" onclick="location.reload()">Try again</button></main></body></html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="robots" content="noindex"/><meta name="theme-color" content="#ffffff"/><title>Offline — MuseBooks</title>
+<script>
+// Runs before paint: the theme and language the visitor chose on the site.
+(function () {
+  var d = document.documentElement, theme = "light", lang = "en";
+  try {
+    var saved = localStorage.getItem("musebooks.theme.v1");
+    theme = saved === "dark" || saved === "light" ? saved : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var prefs = JSON.parse(localStorage.getItem("musebooks.account.preferences.v1") || "{}");
+    if (["en", "ja", "zh-Hans", "zh-Hant"].indexOf(prefs.language) >= 0) lang = prefs.language;
+  } catch (e) { theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+  d.dataset.theme = theme;
+  d.lang = lang;
+  document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#0f0f0f" : "#ffffff";
+})();
+</script>
+<style>
+:root{color-scheme:light;--bg:#fff;--surface:#f4f4f2;--ink:#111;--muted:#5c5c5a;--line:#e2e2df;--accent:#d0261b;--accent-hover:#b01f15;--on-accent:#fff;--radius:4px;--gutter:clamp(20px,5vw,56px);
+  --display:"Gloock","Times New Roman",Georgia,serif;--body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f0f0f;--surface:#1a1a19;--ink:#f2f2ef;--muted:#a9a9a4;--line:#2d2d2b;--accent:#ff5b4c;--accent-hover:#ff7a6d;--on-accent:#111}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{border-bottom:1px solid var(--line)}
+.wordmark{display:flex;align-items:center;gap:.3em;max-width:1440px;margin:0 auto;padding:20px var(--gutter);font:800 22px/1 var(--body);letter-spacing:-.03em}
+.wordmark svg{width:1.3em;height:1.3em;margin:-.06em -.1em 0 -.18em}
+main{width:100%;max-width:1440px;margin:0 auto;padding:clamp(48px,12vh,128px) var(--gutter) 64px}
+.copy{max-width:34rem}
+h1{margin:0 0 16px;font:400 clamp(44px,8vw,72px)/1.02 var(--display);letter-spacing:-.02em;text-wrap:balance}
+p{margin:0 0 12px;color:var(--muted);text-wrap:pretty}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:20px;padding:0 20px;border:1px solid var(--ink);border-radius:var(--radius);background:var(--ink);color:var(--bg);font:600 15px/1 var(--body);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.button:hover{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.button:active{transform:translateY(1px)}
+.saved{max-width:34rem;margin-top:56px}
+.saved[hidden]{display:none}
+h2{margin:0;padding-bottom:12px;border-bottom:1px solid var(--ink);font:400 26px/1.2 var(--display)}
+ul{margin:0;padding:0;list-style:none}
+li a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+li a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li a svg{flex:none;color:var(--muted);transition:transform .15s,color .15s}
+li a:hover svg{color:var(--accent);transform:translateX(3px)}
+@media (max-width:600px){main{padding-top:40px}.button{width:100%}.saved{margin-top:44px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<header><div class="wordmark"><svg viewBox="0 0 120 120" aria-hidden="true"><g fill="currentColor"><rect x="16" y="39" width="16" height="60" rx="8"/><rect x="40" y="55" width="16" height="44" rx="8"/><rect x="64" y="55" width="16" height="44" rx="8"/><rect x="88" y="39" width="16" height="60" rx="8"/></g><circle cx="96" cy="27" r="6.5" fill="var(--accent)"/></svg>MuseBooks</div></header>
+<main>
+  <div class="copy">
+    <h1 data-t="title">You're offline</h1>
+    <p data-t="body">This page isn't saved on this device yet. Pages you've opened before still work without a connection.</p>
+    <p data-t="auto">This page reloads by itself when your connection returns.</p>
+    <button type="button" class="button" data-t="retry" onclick="location.reload()">Try again</button>
+  </div>
+  <section class="saved" aria-labelledby="saved-title" hidden>
+    <h2 id="saved-title" data-t="saved">Saved on this device</h2>
+    <ul></ul>
+  </section>
+</main>
+<script>
+(function () {
+  var copy = {
+    ja: { title: "オフラインです", body: "このページはまだこの端末に保存されていません。以前に開いたページは、接続がなくても表示できます。", auto: "接続が戻ると、このページは自動で再読み込みされます。", retry: "再試行", saved: "この端末に保存済み", doc: "オフライン — MuseBooks" },
+    "zh-Hans": { title: "你已离线", body: "此页面尚未保存在这台设备上。你之前打开过的页面在没有网络时仍可查看。", auto: "网络恢复后，此页面会自动重新加载。", retry: "重试", saved: "已保存在这台设备上", doc: "离线 — MuseBooks" },
+    "zh-Hant": { title: "你已離線", body: "此頁面尚未儲存在這台裝置上。你之前開啟過的頁面在沒有網路時仍可查看。", auto: "網路恢復後，此頁面會自動重新載入。", retry: "重試", saved: "已儲存在這台裝置上", doc: "離線 — MuseBooks" }
+  }[document.documentElement.lang];
+  if (copy) {
+    document.title = copy.doc;
+    document.querySelectorAll("[data-t]").forEach(function (node) { node.textContent = copy[node.dataset.t]; });
+  }
+
+  // Back online: reload the page the visitor asked for.
+  addEventListener("online", function () { location.reload(); });
+
+  if (!("caches" in window)) return;
+
+  // The site's fonts, when the service worker already holds them.
+  var fonts = [["Gloock", /\/gloock-latin-400-normal-[^/]+\.woff2$/, "400"], ["Hanken Grotesk", /\/hanken-grotesk-latin-400-normal-[^/]+\.woff2$/, "400"], ["Hanken Grotesk", /\/hanken-grotesk-latin-800-normal-[^/]+\.woff2$/, "800"]];
+  var pages = [];
+  caches.keys().then(function (names) {
+    return Promise.all(names.filter(function (name) { return name.indexOf("musebooks-") === 0; }).map(function (name) {
+      return caches.open(name).then(function (cache) {
+        return cache.keys().then(function (requests) {
+          requests.forEach(function (request) {
+            var url = new URL(request.url);
+            fonts.forEach(function (font) {
+              if (!font[3] && font[1].test(url.pathname)) {
+                font[3] = true;
+                cache.match(request).then(function (res) { return res && res.arrayBuffer(); }).then(function (data) {
+                  if (data) { var face = new FontFace(font[0], data, { weight: font[2] }); document.fonts.add(face); face.load(); }
+                }).catch(function () {});
+              }
+            });
+            if (name.indexOf("musebooks-pages-") === 0 && url.pathname !== "/offline.html" && url.pathname !== location.pathname) pages.push({ cache: cache, request: request, url: url });
+          });
+        });
+      });
+    }));
+  }).then(function () {
+    // Newest first, one entry per address.
+    var seen = {}, recent = pages.reverse().filter(function (page) { var key = page.url.pathname + page.url.search; if (seen[key]) return false; seen[key] = true; return true; }).slice(0, 8);
+    return Promise.all(recent.map(function (page) {
+      return page.cache.match(page.request).then(function (res) { return res ? res.text() : ""; }).then(function (html) {
+        var match = /<title>([^<]*)<\/title>/i.exec(html), box = document.createElement("textarea");
+        box.innerHTML = match ? match[1] : "";
+        return { href: page.url.pathname + page.url.search, title: box.value.replace(/\s+[—|-]\s+MuseBooks\s*$/, "").trim() || page.url.pathname };
+      });
+    }));
+  }).then(function (items) {
+    if (!items || !items.length) return;
+    var list = document.querySelector(".saved ul");
+    items.forEach(function (item) {
+      var li = document.createElement("li"), a = document.createElement("a"), label = document.createElement("span");
+      a.href = item.href;
+      label.textContent = item.title;
+      a.appendChild(label);
+      a.insertAdjacentHTML("beforeend", '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>');
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    document.querySelector(".saved").hidden = false;
+  }).catch(function () {});
+})();
+</script>
+</body></html>
