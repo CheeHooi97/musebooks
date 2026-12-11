@@ -448,7 +448,9 @@
     "Notifications are on for too many devices. Turn them off on one first.": "通知をオンにしている端末が多すぎます。いずれかでオフにしてください。",
     "Notifications are unavailable right now.": "現在、通知を利用できません。",
     "Missing notification details.": "通知情報がありません。",
-    "Listings": "出品"
+    "Listings": "出品",
+    "The website shows banner advertisements served by HilltopAds in a separate frame. Selecting an ad opens the advertiser's site in a new tab. HilltopAds and advertisers receive technical information such as your IP address and browser information and may use cookies or similar technologies under their own privacy policies. Ads are not shown on account, saved collection, or privacy pages, and are excluded from the Android and iOS app builds.": "ウェブサイトには、HilltopAdsが配信するバナー広告が別フレームで表示されます。広告を選択すると、広告主のサイトが新しいタブで開きます。HilltopAdsおよび広告主は、IPアドレスやブラウザ情報などの技術情報を受け取り、それぞれのプライバシーポリシーに基づいてCookieや類似の技術を使用する場合があります。広告はアカウント、保存したコレクション、プライバシーの各ページには表示されず、AndroidおよびiOSアプリのビルドにも含まれません。",
+    "Last updated December 11, 2026": "最終更新：2026年12月11日"
   },
   "zh-Hans": {
     "Digital and physical photobooks": "数字与实体写真集",
@@ -899,7 +901,9 @@
     "Notifications are on for too many devices. Turn them off on one first.": "开启通知的设备过多，请先在其中一台关闭。",
     "Notifications are unavailable right now.": "目前无法使用通知。",
     "Missing notification details.": "缺少通知信息。",
-    "Listings": "列表"
+    "Listings": "列表",
+    "The website shows banner advertisements served by HilltopAds in a separate frame. Selecting an ad opens the advertiser's site in a new tab. HilltopAds and advertisers receive technical information such as your IP address and browser information and may use cookies or similar technologies under their own privacy policies. Ads are not shown on account, saved collection, or privacy pages, and are excluded from the Android and iOS app builds.": "网站会在独立框架中显示由 HilltopAds 投放的横幅广告。选择广告会在新标签页中打开广告主的网站。HilltopAds 和广告主会接收你的 IP 地址和浏览器信息等技术信息，并可能根据其各自的隐私政策使用 Cookie 或类似技术。账户、收藏和隐私页面不显示广告，Android 和 iOS 应用版本也不包含广告。",
+    "Last updated December 11, 2026": "最后更新：2026年12月11日"
   },
   "zh-Hant": {
     "Digital and physical photobooks": "數位與實體寫真集",
@@ -1350,6 +1354,8 @@
     "Notifications are on for too many devices. Turn them off on one first.": "開啟通知的裝置過多，請先在其中一台關閉。",
     "Notifications are unavailable right now.": "目前無法使用通知。",
     "Missing notification details.": "缺少通知資訊。",
-    "Listings": "列表"
+    "Listings": "列表",
+    "The website shows banner advertisements served by HilltopAds in a separate frame. Selecting an ad opens the advertiser's site in a new tab. HilltopAds and advertisers receive technical information such as your IP address and browser information and may use cookies or similar technologies under their own privacy policies. Ads are not shown on account, saved collection, or privacy pages, and are excluded from the Android and iOS app builds.": "網站會在獨立框架中顯示由 HilltopAds 投放的橫幅廣告。選擇廣告會在新分頁中開啟廣告主的網站。HilltopAds 和廣告主會接收你的 IP 位址和瀏覽器資訊等技術資訊，並可能依其各自的隱私權政策使用 Cookie 或類似技術。帳戶、收藏和隱私權頁面不顯示廣告，Android 和 iOS 應用程式版本也不包含廣告。",
+    "Last updated December 11, 2026": "最後更新：2026年12月11日"
   }
 }

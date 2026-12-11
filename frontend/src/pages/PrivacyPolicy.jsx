@@ -6,6 +6,7 @@ const sections = [
     ["data-we-handle", "Information the service handles"],
     ["device-storage", "Saved collection and settings"],
     ["website-analytics", "Website analytics"],
+    ["website-advertising", "Website advertising"],
     ["sharing", "Sharing and external links"],
     ["use-and-disclosure", "How information is used"],
     ["retention", "Retention and deletion"],
@@ -21,7 +22,7 @@ export default function PrivacyPolicyPage() {
     return (<div className="page-width">
       <SeoHead path="/privacy-policy" />
       <PageHeader eyebrow={t("Legal")} title={t("Privacy Policy")} intro={t("This policy explains how MuseBooks handles information when you use the MuseBooks website and Android app.")}>
-        <p className="eyebrow">{t("Last updated October 23, 2026")}</p>
+        <p className="eyebrow">{t("Last updated December 11, 2026")}</p>
       </PageHeader>
 
         <div className="article-layout">
@@ -51,6 +52,10 @@ export default function PrivacyPolicyPage() {
               <p>{withToken(t("Learn more about how Google handles this information in {link}."), "{link}", <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">{t("Google’s Privacy Policy")}</a>)}</p>
             </section>
 
+            <section id="website-advertising">
+              <h2>{t("Website advertising")}</h2>
+              <p>{t("The website shows banner advertisements served by HilltopAds in a separate frame. Selecting an ad opens the advertiser's site in a new tab. HilltopAds and advertisers receive technical information such as your IP address and browser information and may use cookies or similar technologies under their own privacy policies. Ads are not shown on account, saved collection, or privacy pages, and are excluded from the Android and iOS app builds.")}</p>
+            </section>
 
             <section id="sharing">
               <h2>{t("Sharing and external links")}</h2>
@@ -60,7 +65,7 @@ export default function PrivacyPolicyPage() {
 
             <section id="use-and-disclosure">
               <h2>{t("How information is used")}</h2>
-              <p>{t("MuseBooks uses catalog requests to return books, editions, origins, listings, and cover images. Limited technical request information may be used to keep the service reliable and secure. MuseBooks does not display advertising.")}</p>
+              <p>{t("MuseBooks uses catalog requests to return books, editions, origins, listings, and cover images. Limited technical request information may be used to keep the service reliable and secure. Website advertising providers process information as described in the Website advertising section above. Your saved collection and settings are not sent to ad providers as custom data.")}</p>
             </section>
 
             <section id="retention">

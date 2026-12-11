@@ -8,6 +8,7 @@ import { interceptLinks, navigate, runBackHandler } from "../lib/router";
 import { languageAlternates } from "../lib/catalog-languages";
 import Logo from "./Logo";
 import InstallBanner from "./InstallBanner";
+import { BannerAds } from "./BannerAds";
 import { useAuth } from "../lib/auth";
 import UpdatePrompt from "./UpdatePrompt";
 import PushOnboarding from "./PushOnboarding";
@@ -53,7 +54,7 @@ function useNativeShell() {
   }, []);
 }
 
-export default function SiteLayout({ pathname, children }) {
+export default function SiteLayout({ pathname, children, showAds = true }) {
   const { t } = usePreferences();
   const { saved } = useCollection();
   const { user } = useAuth();
@@ -76,6 +77,7 @@ export default function SiteLayout({ pathname, children }) {
     </header>
     <main id="main-content" tabIndex={-1}>
       {children}
+      {showAds && <div className="page-width"><BannerAds /></div>}
     </main>
     <footer className="site-footer">
       <div className="site-footer__inner">
