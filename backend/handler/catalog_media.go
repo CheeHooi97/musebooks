@@ -34,12 +34,10 @@ func (h *MediaRedirectHandler) approvedStorageSource(raw string) bool {
 	}
 	path := parsed.EscapedPath()
 	assets := []model.CatalogMedia{}
-	if err := h.DB.Where(`permission_scope IN ? AND permission_reviewed_at IS NOT NULL
-	AND permission_evidence_url LIKE 'https://%' AND source_url LIKE 'https://%'
-	AND original_url LIKE 'https://%' AND storage_url LIKE 'https://%'
-	AND (permission_scope = ? OR original_url = storage_url)
+	// PublicMediaURL below applies the display rule to each candidate.
+	if err := h.DB.Where(`permission_scope IN ? AND storage_url LIKE 'https://%'
 	AND right(split_part(storage_url, '?', 1), char_length(?)) = ?`,
-		[]string{model.MediaPermissionRemoteDisplay, model.MediaPermissionDisplayAndCopy}, model.MediaPermissionDisplayAndCopy, path, path).Find(&assets).Error; err != nil {
+		[]string{model.MediaPermissionUnreviewed, model.MediaPermissionRemoteDisplay, model.MediaPermissionDisplayAndCopy}, path, path).Find(&assets).Error; err != nil {
 		return false
 	}
 	for _, asset := range assets {

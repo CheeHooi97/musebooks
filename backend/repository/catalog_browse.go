@@ -12,13 +12,16 @@ func mediaPermissionPredicate(alias string, primaryOnly bool) string {
 	if primaryOnly {
 		primary = " AND " + alias + ".is_primary = TRUE"
 	}
-	return alias + ".permission_scope IN ('remote_display','display_and_copy')" +
+	// Unreviewed assets display their stored copy; revoked ones never display.
+	unreviewed := "(" + alias + ".permission_scope = 'unreviewed' AND " + alias + ".storage_url LIKE 'https://%'" + primary + ")"
+	// Callers append this after other AND conditions, so it is wrapped whole.
+	return "(" + unreviewed + " OR (" + alias + ".permission_scope IN ('remote_display','display_and_copy')" +
 		" AND " + alias + ".permission_reviewed_at IS NOT NULL" +
 		" AND " + alias + ".permission_evidence_url LIKE 'https://%'" +
 		" AND " + alias + ".source_url LIKE 'https://%'" +
 		" AND " + alias + ".original_url LIKE 'https://%'" +
 		" AND " + alias + ".storage_url LIKE 'https://%'" +
-		" AND (" + alias + ".permission_scope = 'display_and_copy' OR " + alias + ".original_url = " + alias + ".storage_url)" + primary
+		" AND (" + alias + ".permission_scope = 'display_and_copy' OR " + alias + ".original_url = " + alias + ".storage_url)" + primary + "))"
 }
 
 func mediaURLValueSQL(alias string) string {

@@ -55,3 +55,27 @@ func TestPublicDisplayAndCopyUsesApprovedStorageAndCover(t *testing.T) {
 		t.Fatalf("remote-only scope permitted a copied URL: %q", got)
 	}
 }
+
+func TestUnreviewedMediaShowsStoredCopyAndRevokedShowsNothing(t *testing.T) {
+	asset := CatalogMedia{EntityType: "edition", EntityID: "book", MediaType: "cover", IsPrimary: true,
+		OriginalURL: "https://publisher.example/cover.jpg", StorageURL: "https://media.musebooks.example/covers/book.jpg",
+		PermissionScope: MediaPermissionUnreviewed}
+	if got := PublicMediaURL(asset); got != asset.StorageURL {
+		t.Fatalf("unreviewed PublicMediaURL() = %q, want stored copy %q", got, asset.StorageURL)
+	}
+	if got := ApprovedImageURL(asset.StorageURL, MediaPermissionUnreviewed); got != asset.StorageURL {
+		t.Fatalf("unreviewed ApprovedImageURL() = %q", got)
+	}
+	asset.StorageURL = "http://media.musebooks.example/covers/book.jpg"
+	if got := PublicMediaURL(asset); got != "" {
+		t.Fatalf("unreviewed asset without an https stored copy was shown: %q", got)
+	}
+	asset.StorageURL = "https://media.musebooks.example/covers/book.jpg"
+	asset.PermissionScope = MediaPermissionRevoked
+	if got := PublicMediaURL(asset); got != "" {
+		t.Fatalf("revoked asset was shown: %q", got)
+	}
+	if got := ApprovedImageURL(asset.StorageURL, MediaPermissionRevoked); got != "" {
+		t.Fatalf("revoked ApprovedImageURL() = %q", got)
+	}
+}

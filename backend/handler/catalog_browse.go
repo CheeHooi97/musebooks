@@ -207,7 +207,7 @@ func (h *CatalogBrowseHandler) MarketplaceListings(c echo.Context) error {
 	}
 	if h.ImageSigner != nil {
 		for i := range items {
-			if items[i].ImagePermissionScope == model.MediaPermissionDisplayAndCopy {
+			if scope := items[i].ImagePermissionScope; scope == model.MediaPermissionDisplayAndCopy || scope == model.MediaPermissionUnreviewed {
 				items[i].ImageURL = h.ImageSigner.ListingImageURL(items[i].ImageURL)
 			}
 		}

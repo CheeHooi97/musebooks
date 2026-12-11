@@ -79,6 +79,8 @@ func main() {
 	if mediaSigner != nil {
 		model.MediaURL = mediaSigner.URL
 		h.Media.Signer = mediaSigner
+		// The redirect checks each asset's display permission in the catalog.
+		h.Media.DB = db
 		h.Browse.ImageSigner = mediaSigner
 	}
 

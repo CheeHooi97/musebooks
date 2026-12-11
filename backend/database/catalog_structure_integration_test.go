@@ -119,13 +119,20 @@ func TestCatalogPostgresIntegration(t *testing.T) {
 		t.Fatal("person relationship lost")
 	}
 	response := books[0].Response()
-	if len(response.Models) != 2 || response.Editions[0].PublisherProfile == nil || response.Editions[0].CoverURL != "" {
-		t.Fatalf("canonical profile links missing: %+v", response)
+	if len(response.Models) != 2 || response.Editions[0].PublisherProfile == nil || response.Editions[0].CoverURL != "https://publisher.example/cover.jpg" {
+		t.Fatalf("canonical profile links or unreviewed stored cover missing: %+v", response)
 	}
 	modelProfiles, _, err := repo.Directory(ctx, model.CatalogBrowseQuery{Kind: "model", ID: query.ID, Page: 1, PageSize: 1})
 	must(t, err)
+	if modelProfiles[0].CoverURL != "https://publisher.example/cover.jpg" {
+		t.Fatalf("unreviewed stored cover did not reach the model directory: %+v", modelProfiles[0])
+	}
+	coverMedia := db.Model(&model.CatalogMedia{}).Where("entity_type = ? AND entity_id = ? AND media_type = ?", "edition", paper.ID, "cover")
+	must(t, coverMedia.Update("permission_scope", model.MediaPermissionRevoked).Error)
+	modelProfiles, _, err = repo.Directory(ctx, model.CatalogBrowseQuery{Kind: "model", ID: query.ID, Page: 1, PageSize: 1})
+	must(t, err)
 	if modelProfiles[0].CoverURL != "" {
-		t.Fatalf("unreviewed image reached the model directory: %+v", modelProfiles[0])
+		t.Fatalf("revoked image reached the model directory: %+v", modelProfiles[0])
 	}
 	reviewedAt := now
 	must(t, db.Model(&model.CatalogMedia{}).Where("entity_type = ? AND entity_id = ? AND media_type = ?", "edition", paper.ID, "cover").Updates(map[string]any{

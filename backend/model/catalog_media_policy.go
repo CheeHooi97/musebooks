@@ -17,9 +17,13 @@ func validPublicMediaURL(raw string) bool {
 	return err == nil && parsed.Scheme == "https" && parsed.Host != "" && parsed.User == nil
 }
 
-// PublicMediaURL returns an image only when its exact asset has a reviewed
-// permission record covering the delivery method MuseBooks will use.
+// PublicMediaURL returns the image MuseBooks displays for an asset. A reviewed
+// record decides the delivery method; an asset not yet reviewed shows the
+// copy MuseBooks stored, and a revoked asset shows nothing.
 func PublicMediaURL(asset CatalogMedia) string {
+	if asset.PermissionScope == MediaPermissionUnreviewed {
+		return ApprovedImageURL(asset.StorageURL, asset.PermissionScope)
+	}
 	if asset.PermissionReviewedAt == nil || asset.PermissionReviewedAt.IsZero() ||
 		!validPublicMediaURL(asset.SourceURL) || !validPublicMediaURL(asset.PermissionEvidenceURL) ||
 		!validPublicMediaURL(asset.OriginalURL) || !validPublicMediaURL(asset.StorageURL) {
@@ -50,7 +54,7 @@ func ApprovedImageURL(raw, scope string) string {
 	switch scope {
 	case MediaPermissionRemoteDisplay:
 		return PublicCoverURL(raw)
-	case MediaPermissionDisplayAndCopy:
+	case MediaPermissionDisplayAndCopy, MediaPermissionUnreviewed:
 		return PublicCoverURL(raw)
 	default:
 		return ""
